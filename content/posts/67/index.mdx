@@ -1,0 +1,26 @@
+---
+title: "Halo、Qexo使用Lsky-Pro兰空图床api "
+slug: "67"
+description: "搭建好lsky后在控制面板里可以看到接口页面，里面包含了api的各种使用方法。 和最为关键的接口URL—— 用curl命令获取token，命令如下： php curl -X POST \\ -H \"Content-Type"
+created: 2024-09-11 09:19:36
+updated: 2024-09-11 09:19:36
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得", "努力学习"]
+---
+搭建好lsky后在控制面板里可以看到接口页面，里面包含了api的各种使用方法。
+和最为关键的接口URL——https://example.com/api/v1，那么如何更快更方便的获取token呢？
+用curl命令获取token，命令如下：
+
+```php
+curl -X POST https://example.com/api/v1/tokens \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "your_email@example.com",
+  "password": "your_password"
+}'
+```
+![Test](https://cdn.qsuu.cn/2024/09/11/66e0ef6990934.jpg) 
+以上接口要换成你自己的，下面是账户和密码都需要填上，然后整个复制到服务器命令，请求一下就出来了。

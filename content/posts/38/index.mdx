@@ -1,0 +1,38 @@
+---
+title: "关于昨天发的毫秒级ChatGPT，教你如何更换key和服务器！"
+slug: "38"
+description: "关于昨天发的毫秒级ChatGPT有小伙伴问我如何更换key呢？ 还有服务器，默认美国的，建议切到日本距离国内最近，但又不在国内。 没有账号（key）？那就点击这里 教程开始 首先打开Vercel 北海的鱼 北海的鱼 以上"
+created: 2023-03-29 14:15:00
+updated: 2023-03-30 10:07:27
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得"]
+---
+关于昨天发的毫秒级ChatGPT有小伙伴问我如何更换key呢？
+还有服务器，默认美国的，建议切到日本距离国内最近，但又不在国内。
+没有账号（key）？那就[点击这里](https://ka.qsnav.com/)购买（已更新）。
+### 教程开始
+首先打开[Vercel](https://vercel.com)网站，登录后找到你的项目然后点进去，然后点击Settings--Functions--选择日本东京（Tokyo，Japan），当然你也可以选择其他国家的。
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d2a68ee84.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d2ff273f0.png) 
+以上就是如何更换服务器教程，那么下面开始讲如何更换key.
+重复上面步骤也是先打开vercel网站，登录后找到你的项目然后点进去，然后点击Settings--Environment Variables--拉到最下面--OPENAI_API_KEY--Edit--输入sk--Save保存.
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d474199ff.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d4e420ba6.png) 
+ 当然光保存后还是不能使用的，还需要重建项目才行（项目里面做任何更改都需要重建哈），那么如何重建呢？继续往下看。
+ 找到你的项目然后点进去，然后点击Deployments--项目最右边的三个点--Redeploy（部署）--Redeploy即可等着部署完成就行了，重建的时候会自动带着域名过去。
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d5c8e883f.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d67ac8dad.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d6dc429f6.png) 
+新的项目建成了是不是想把旧的删除了？来~继续往下看🤩
+这里是先说如何删除整个项目，如果想删除项目里面的小项目可以直接看最下面。
+还是要先找到你的项目然后点进去，然后点击Settings--General--拉到最下面--Delete--把两个框上面的加粗字体分别复制到两个框内--Continue即可删除啦。
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d2a68ee84.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423d94c851bc.png) 
+接下来是删除小项目，找到你的项目然后点进去，然后点击Deployments--点击需要删除的小项目的名称--右边的三个点--delete--delete即可删除啦。
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423dbe23c542.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423dc0f33f8d.png) 
+ ![北海的鱼](https://cdn.qsnav.com/2023/03/29/6423dc7ca4abc.png) 
+希望能帮到你！🎉

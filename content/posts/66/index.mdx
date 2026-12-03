@@ -1,0 +1,48 @@
+---
+title: "甲骨文vps ubuntu开放所有端口"
+slug: "66"
+description: "前提 在甲骨文的后台先开放所有的端口 1.切换到root用户 php sudo -i 2.开放所有端口 php sudo iptables -P INPUT ACCEPT php sudo iptables -P FOR"
+created: 2024-08-23 10:58:00
+updated: 2024-08-23 14:53:28
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得", "努力学习"]
+---
+### 前提
+在甲骨文的后台先开放所有的端口
+
+
+ **1.切换到root用户** 
+```php
+sudo -i
+```
+ **2.开放所有端口** 
+ ```php
+sudo iptables -P INPUT ACCEPT
+```
+```php
+sudo iptables -P FORWARD ACCEPT
+```
+```php
+sudo iptables -P OUTPUT ACCEPT
+```
+```php
+sudo iptables -F
+```
+ **3.Oracle自带的Ubuntu镜像默认设置了Iptable规则，关闭它** 
+ ```php
+apt-get purge netfilter-persistent
+```
+```php
+reboot
+```
+ **4.强制删除规则** 
+ ```php
+rm -rf /etc/iptables && reboot
+```
+ **5.删除oracle-cloud-agent，防止甲骨文监控** 
+ ```php
+snap remove oracle-cloud-agent
+```

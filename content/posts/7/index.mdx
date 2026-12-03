@@ -1,0 +1,39 @@
+---
+title: "如何搭建宝塔面板（小白也能看明白）"
+slug: "7"
+description: "服务器选择 服务器就不用说了，搭建博客使用1-2,2-2配置等等都行。 至于从哪里购买，众所周知的阿里云，腾讯云等一些大厂的，还有一些IDC的也挺好,看你自己选择了。 我这里就以阿里云为例吧。 进入阿里云首页 北海的鱼 "
+created: 2023-02-28 16:26:00
+updated: 2023-03-03 08:53:28
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得"]
+---
+### 服务器选择
+服务器就不用说了，搭建博客使用1-2,2-2配置等等都行。
+至于从哪里购买，众所周知的阿里云，腾讯云等一些大厂的，还有一些IDC的也挺好,看你自己选择了。
+我这里就以阿里云为例吧。
+进入[阿里云首页](https://www.aliyun.com/?spm=5176.19720258.J_3207526240.1.6dd876f4vFnZd4)-右上角控制台-云服务器ECS
+ ![北海的鱼](https://blog.wabm.cn/tupian/1.png) 
+ ![北海的鱼](https://blog.wabm.cn/tupian/2.png) 
+ ![北海的鱼](https://blog.wabm.cn/tupian/3.png) 
+ 然后点击实例，一般购买服务器的时候会让你装好系统，常见的就是装centos，我装的是64位7.6版本，如果想更换成其他的，就点击重装就行。然后需要重置一下密码，方便后期通过远程软件远程。
+ ![北海的鱼](https://blog.wabm.cn/tupian/4.png) 
+ 
+### 远程服务器安装宝塔
+重置好密码之后，然后可以用阿里云自带的远程来远程服务器，点击之后输入刚才重置的密码，点击确定就可进入服务器命令界面。
+ ![北海的鱼](https://blog.wabm.cn/tupian/5.png) 
+ ![北海的鱼](https://blog.wabm.cn/tupian/6.png) 
+ 然后进入[宝塔官网](https://www.bt.cn/new/download.html)获取centos系统安装指令，点击复制，粘贴到服务器命令界面，然后点击回车。
+ ![宝塔](https://blog.wabm.cn/tupian/7.png) 
+ ![宝塔](https://blog.wabm.cn/tupian/9.png) 
+  出现以下选项，输入y按回车就行！
+ ![宝塔](https://blog.wabm.cn/tupian/8.png) 
+  然后出现这个界面就代表成功了，复制外网面板地址到浏览器打开，输入账号密码登录就行啦。
+ ![北海的鱼](https://blog.wabm.cn/tupian/10.png) 
+ 如果打不开就需要去服务器安全组那里放行端口，一般默认8888，如果不是默认的，那就看IP地址后面那串数字，去安全组放行那串数字就行了，以后想开哪个端口都可以去那里开，也可以按段开（例如1/65355,全部放行）。
+ ![北海的鱼](https://blog.wabm.cn/tupian/11.png) 
+ ![北海的鱼](https://blog.wabm.cn/tupian/12.png) 
+ ![北海的鱼](https://blog.wabm.cn/tupian/13.png) 
+   好啦，到这里宝塔面板就搭建完成啦，是不是很简单！

@@ -1,0 +1,40 @@
+---
+title: "Cuteen主题侧边栏添加百度一下"
+slug: "42"
+description: "找到下方位置，添加以下代码 路径/Cuteen/include/sidebar.php Test php -- 百度一下 -- section class=\"sidebar-comment-box card mt-4\" "
+created: 2023-10-16 11:04:00
+updated: 2023-10-16 11:05:57
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["一些教程"]
+---
+找到下方位置，添加以下代码
+路径/Cuteen/include/sidebar.php
+ ![Test](https://i.imgtg.com/2023/03/10/YXNSN.webp) 
+ 
+
+```php
+<!-- 百度一下 -->
+<section class="sidebar-comment-box card mt-4">
+<div class="px-3 py-2 my-2 d-flex align-items-center border-bottom">
+<svg t="1676984611515" class="icon icon-20 me-1" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="13091" width="200" height="200"><path d="M852.6 367.6c16.3-36.9 32.1-90.7 32.1-131.8 0-109.1-119.5-147.6-314.5-57.9-161.4-10.8-316.8 110.5-355.6 279.7 46.3-52.3 117.4-123.4 183-151.7C316.1 378.3 246.7 470 194 565.6c-31.1 56.9-66 148.8-66 217.5 0 147.9 139.3 129.8 270.4 63 47.1 23.1 99.8 23.4 152.5 23.4 145.7 0 276.4-81.4 325.2-219H694.9c-78.8 132.9-295.2 79.5-295.2-71.2h493.2c9.6-65.4-2.5-143.6-40.3-211.7zM224.8 648.3c26.6 76.7 80.6 143.8 150.4 185-133.1 73.4-259.9 43.6-150.4-185z m174-163.3c3-82.7 75.4-142.3 156-142.3 80.1 0 153 59.6 156 142.3h-312z m276.8-281.4c32.1-15.4 72.8-33 108.8-33 47.1 0 81.4 32.6 81.4 80.6 0 30-11.1 73.5-21.9 101.8-39.3-63.5-98.9-122.4-168.3-149.4z" p-id="13092" data-spm-anchor-id="a313x.7781069.0.i5" class="" fill="#1296db"></path></svg>
+                <span>百度一下</span>
+                <span class="ios"></span></div>
+<div class="px-3 searchs">
+<mip-form method="get" url="https://www.baidu.com/s" class="mip-element mip-layout-container">
+<form action="https://www.baidu.com/s" method="GET" target="_blank">
+<input type="text" name="wd" validatetarget="q" validatetype="must" placeholder="关键词:小熊博客" value="blog.qsuu.cn">
+<div target="q">关键词:北海的鱼</div>
+<input type="submit" value="搜索">
+</form><font size=1.5>点击搜索，可帮助本站seo优化！</font>
+</mip-form>
+</div></section>
+```
+下方代码，后台添加css
+```php
+/*侧栏百度一下*/
+.searchs {padding-top:8px;padding-bottom:0px;padding-right:10px;padding-left:10px;
+overflow: hidden;transition: all 0.3s;border-radius: 4px;position: relative;margin: 0px 0px 15px 0px;}.mip-layout-container, .mip-layout-fixed-height {margin: 0px 0px 0px 0px;display: block;position: relative;}mip-form form {position: relative;}.searchs input[type="text"] {border: #45B6F7 1px solid;border-radius: 4px;width: calc( 100% - 2px );}mip-form input[type='text'], mip-form input[type='input'], mip-form input[type='datetime'], mip-form input[type='email'], mip-form input[type='number'], mip-form input[type='tel'], mip-form input[type='url'] {padding-right: 30px;}.searchs input {outline: none;}mip-form input, mip-form textarea, mip-form select {border: 1px solid #f1f1f1;padding: 6px;display: block;box-sizing: border-box;-webkit-box-sizing: border-box;resize: none;font-size: 16px;}mip-form div {display: none;color: #ec1f5c;font-size: 13px;text-align: left;padding: 0 10% 0 3%;}.searchs input[type="submit"] {position: absolute;right: 2px;top: 2px;background-color: #45B6F7;color: #fff;font-size: 13px;margin: 2px;height: 30px;line-height: 30px;padding: 0 10px;}mip-form input[type='submit'] {border: 1px solid #f1f1f1;border-radius: 5px;color: #333;background-color: #d8d7d7;}.searchs input {outline: none;}.tit {background-color: #FF5E52;position: relative;top: -15px;display: inline-block;color: #fff;padding: 4px 15px;font-size: 14px;}.tit strong {font-weight: normal;}.tit {background-color: #FF5E52;position: relative;top: -15px;display: inline-block;color: #fff;padding: 4px 15px;font-size: 13px;}
+```

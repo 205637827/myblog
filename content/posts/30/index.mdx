@@ -1,0 +1,43 @@
+---
+title: "Zibll给网站换个好看的字体"
+slug: "30"
+description: "字体下载与转换 先去网站下载一些你喜欢的字体。 这里给大家列举一些个人觉得比较好的下载站。 100字体下载站 猫啃网 下载后，会得到一个.ttf的文件（压缩包的解压）。 但是经过测试，.ttf的字体在部分浏览器不能生效（"
+created: 2023-03-16 15:51:00
+updated: 2023-03-16 15:54:45
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["一些教程"]
+---
+### 字体下载与转换
+先去网站下载一些你喜欢的字体。
+这里给大家列举一些个人觉得比较好的下载站。
+ [100字体下载站](https://www.100font.com/) 
+ [猫啃网](https://www.maoken.com/) 
+下载后，会得到一个.ttf的文件（压缩包的解压）。
+但是经过测试，.ttf的字体在部分浏览器不能生效（如Safari）
+所以，需要转换成eot,woff,woff2,svg其中一个就好。推荐.woff
+ [字体转换](https://convertio.co/zh/font-converter/) （转换教程不多讲）
+### 添加CSS
+把文件上传至网站根目录（可以是其他地方，不推荐）只需要记住地址就行。
+例子：https://www.wabm.cn/font.tff
+font.tff是字体文件名，实际使用时需更改（包括网站链接）
+以下代码添加到zibll主题>自定义代码>自定义CSS里。
+```css
+@font-face{
+font-family: 'moe';
+src:  url('https://blog.gtwxxh.cc/font.ttf');
+src:  url('https://blog.gtwxxh.cc/font.woff');
+}
+body{
+font-family:'moe';
+}
+.enlighter-default .enlighter{max-height:400px;overflow-y:auto !important;}.lazyloading:not(.swiper-lazy-loaded){opacity: 0;}@media (max-width:640px) {
+    .meta-right .meta-view{
+      display: unset !important;
+    }
+  }
+```
+font-family 是自定义字体名称（自己修改），url 这是字体文件的地址（自己修改）
+如果要添加多个字体文件，你有可能需要注意代码规范。

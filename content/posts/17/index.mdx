@@ -1,0 +1,38 @@
+---
+title: "本站同款每天60s新闻"
+slug: "17"
+description: "之前弄过wp的每天自动发表一篇新闻，下面就给大家详细讲一下，怎么通过调用API给网站添加一个每天60秒读懂世界的新闻早报页面。 Test 两种方法 第一种是首先去注册一个api免费的，我是用的Alapi Test 去后台"
+created: 2023-03-03 16:43:00
+updated: 2023-03-03 17:44:33
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["一些教程"]
+---
+之前弄过wp的每天自动发表一篇新闻，下面就给大家详细讲一下，怎么通过调用API给网站添加一个每天60秒读懂世界的新闻早报页面。
+ ![Test](https://yun.qsnav.com/i/2023/03/03/6401b0176db1f.png) 
+### 两种方法
+第一种是首先去注册一个api免费的，我是用的[Alapi](https://www.alapi.cn/)，注册好之后去个人中心获取token，然后复制下来。
+ ![Test](https://yun.qsnav.com/i/2023/03/03/6401b075f3105.png) 
+ 去后台-新建页面-把下面的代码复制进去，把“这里填你的token换成你个人中心的token”
+```css
+<img src="https://v2.alapi.cn/api/zaobao?token=这里填你的token&format=image" alt="每日早报" width="100%">
+```
+ ![Test](https://yun.qsnav.com/i/2023/03/03/6401b2bb47393.png) 
+ 然后发表就可以啦
+ 第二种是在后台新建页面，然后在内容那里添加图片链接，然后发表就行了。
+  ![Test](https://yun.qsnav.com/i/2023/03/03/6401b53a74afc.png) 
+其实两种差不多，都挺简单👏
+如果你想单独做一个html页面也是这个方法，直接新建html文件然后输入下面代码：
+```css
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日早报</title></head><body>
+    <div style="text-align: center;">
+        <img src="https://v2.alapi.cn/api/zaobao?token=用户中心获取token&format=image" alt="每日早报" width="100%">
+    </div></body></html>
+```
+填上你的token就行了。✌

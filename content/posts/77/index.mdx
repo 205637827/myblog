@@ -1,0 +1,61 @@
+---
+title: "x-ui魔法面板"
+slug: "77"
+description: "这个要自己准备国外vps，来搭建魔法上网！ Test 功能介绍 系统状态监控 支持多用户多协议，网页可视化操作 支持的协议：vmess、vless、trojan、shadowsocks、dokodemo-door、soc"
+created: 2025-01-22 11:37:00
+updated: 2025-01-22 11:38:52
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得"]
+---
+这个要自己准备国外vps，来搭建魔法上网！
+![Test](https://cdn.qsuu.cn/2025/01/22/679067e202c0e.png) 
+## 功能介绍
+#### 系统状态监控
+#### 支持多用户多协议，网页可视化操作
+#### 支持的协议：vmess、vless、trojan、shadowsocks、dokodemo-door、socks、http
+#### 支持配置更多传输配置
+#### 流量统计，限制流量，限制到期时间
+#### 可自定义 xray 配置模板
+#### 支持 https 访问面板（自备域名 + ssl 证书）
+#### 支持一键SSL证书申请且自动续签
+#### 更多高级配置项，详见面板
+## 安装或升级
+```php
+bash <(curl -Ls https://raw.githubusercontent.com/vaxilu/x-ui/master/install.sh)
+```
+## 手动安装升级
+首先从 https://github.com/vaxilu/x-ui/releases 下载最新的压缩包，一般选择 amd64架构然后将这个压缩包上传到服务器的 /root/目录下，并使用 root用户登录服务器，如果你的服务器 cpu 架构不是 amd64，自行将命令中的 amd64替换为其他架构。
+```php
+cd /root/
+rm x-ui/ /usr/local/x-ui/ /usr/bin/x-ui -rf
+tar zxvf x-ui-linux-amd64.tar.gz
+chmod +x x-ui/x-ui x-ui/bin/xray-linux-* x-ui/x-ui.sh
+cp x-ui/x-ui.sh /usr/bin/x-ui
+cp -f x-ui/x-ui.service /etc/systemd/system/
+mv x-ui/ /usr/local/
+systemctl daemon-reload
+systemctl enable x-ui
+systemctl restart x-ui
+```
+## 使用docker安装
+#### 安装docker
+```php
+curl -fsSL https://get.docker.com | sh
+```
+#### 安装x-ui
+```php
+mkdir x-ui && cd x-ui
+docker run -itd --network=host \
+    -v $PWD/db/:/etc/x-ui/ \
+    -v $PWD/cert/:/root/cert/ \
+    --name x-ui --restart=unless-stopped \
+    enwaiax/x-ui:latest
+```
+#### Build 自己的镜像
+```php
+docker build -t x-ui .
+```
+从国内大厂买的vps，建议自己弄上域名和SSL证书伪装一下！

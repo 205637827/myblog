@@ -1,0 +1,19 @@
+---
+title: "两行代码解决飞牛OS里面的宝塔装不上PHP"
+slug: "78"
+description: "飞牛OS安装宝塔后，安装PHP无法启动，提示安装详情：启动失败,pid文件不存在无论是PHP7.x还是8.x 问题都是一样。 解决方案： 点击宝塔面板-终端，然后输入下面命令，执行完再去安装php php apt upd"
+created: 2025-12-04 11:38:43
+updated: 2025-12-04 11:38:43
+draft: false
+comment: true
+toc: true
+tags: []
+categories: ["建站心得"]
+---
+飞牛OS安装宝塔后，安装PHP无法启动，提示安装详情：启动失败,pid文件不存在无论是PHP7.x还是8.x 问题都是一样。
+解决方案：
+点击宝塔面板-终端，然后输入下面命令，执行完再去安装php
+```php
+apt update 
+apt upgrade openssl
+```
