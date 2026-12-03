@@ -14,18 +14,18 @@ categories: ["建站心得", "努力学习"]
 来看看这篇文章吧！Oracle Cloud甲骨文VPS在创建vps后某些服务要对防火墙进行放行设置。
 ### 甲骨文后台配置
 点击Instances，查看实例详情，进入【虚拟云网络】
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab45fa933dd.png) 
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4c15c18b5.png) 
+![Test](/images/posts/cdn.qsuu.cn/4a6b43625b98.png) 
+![Test](/images/posts/cdn.qsuu.cn/2de8d896d826.png) 
 然后点击子网中的数据
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4c56e5124.png) 
+![Test](/images/posts/cdn.qsuu.cn/4c5889b03f3d.png) 
 再点安全列表中的数据
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4c7da40c3.png) 
+![Test](/images/posts/cdn.qsuu.cn/2381de041b56.png) 
 入站规则，可见仅开放了22端口！ICMP 也是关闭的（禁ping）!
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4ca7ba6ae.png) 
+![Test](/images/posts/cdn.qsuu.cn/4effe3cca301.png) 
 编辑第一条数据。将目的地端口范围里的数据清空！保存即可！！
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4cc1d4650.png) 
+![Test](/images/posts/cdn.qsuu.cn/1bd4f562e49c.png) 
 或者直接开放所有协议！！！
-![Test](https://cdn.qsuu.cn/2024/08/01/66ab4ce40e385.png) 
+![Test](/images/posts/cdn.qsuu.cn/fb84aa264b2e.png) 
 ### SSH里配置
 #### 关闭防火墙
 关闭iptabls 或者 firewalld ！建议单独开放自己需要的端口。

@@ -18,7 +18,7 @@ categories: ["建站心得"]
 
 网上一搜"甲骨文云免费服务器"，满屏都是"4 核 24G 永久免费"。这话搁两年前没错，现在得改改了。我把官方文档翻出来对了一遍，现在的 Always Free（永久免费）计算额度是这样的：
 
-![免费额度总览](https://ps.ssl.qhimg.com/t028ed486669b1e051f.jpg)
+![免费额度总览](/images/posts/ps.ssl.qhimg.com/9be46c557adc.jpg)
 
 | 类型 | 规格型号 | 免费额度 | 能开几台 |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ ARM 那个是按月给的：每月 1500 个 OCPU 小时 + 9000 GB 小时，正�
 
 ## 动手前要准备什么
 
-![准备清单](https://ps.ssl.qhimg.com/t0232871e8bbbf9af62.jpg)
+![准备清单](/images/posts/ps.ssl.qhimg.com/4969b7376a19.jpg)
 
 这部分别跳过，注册失败十有八九栽在这儿。
 
@@ -57,7 +57,7 @@ ARM 那个是按月给的：每月 1500 个 OCPU 小时 + 9000 GB 小时，正�
 
 ## 注册：怎么一次过
 
-![注册流程](https://ps.ssl.qhimg.com/t023e3016c1e01d11e3.jpg)
+![注册流程](/images/posts/ps.ssl.qhimg.com/a9b964414961.jpg)
 
 打开官网 `oracle.com/cloud/free`，点 Start for free，一路填下去。几个关键点：
 
@@ -84,7 +84,7 @@ Out of host capacity
 
 意思是这个可用域的免费 ARM 机器被抢光了。别急，这是常态，不是你操作错了。几个能用的办法，按我试出来的有效程度排：
 
-![容量不足五招](https://ps.ssl.qhimg.com/t02362c7a50d1780b2c.jpg)
+![容量不足五招](/images/posts/ps.ssl.qhimg.com/68d6957aeb60.jpg)
 
 **1. 换可用域（Availability Domain）。** 一个区域有 1 到 3 个 AD，这个满了换下一个。这是我第一次成功的关键——同一个区域，AD-1 死活开不出来，切到 AD-3 秒开。注意 AMD 小鸡只能开在一个 AD 里，ARM 没这个限制（韩国春川那个区除外）。
 
@@ -102,7 +102,7 @@ Out of host capacity
 
 把 CPU 和存储的约束放一起算，一个账号的极限大概是这几种组合：
 
-![组合方案](https://ps.ssl.qhimg.com/t0212bdd97f45561fd8.jpg)
+![组合方案](/images/posts/ps.ssl.qhimg.com/6640248ce4da.jpg)
 
 | 方案 | AMD 小鸡 | ARM 鸡 | 启动盘占用 | 合计 |
 | --- | --- | --- | --- | --- |
@@ -121,7 +121,7 @@ Out of host capacity
 
 ## 开完别扔着不管
 
-![开完要做的事](https://ps.ssl.qhimg.com/t021f704df7f5d5036c.jpg)
+![开完要做的事](/images/posts/ps.ssl.qhimg.com/716cfe6710ad.jpg)
 
 这事有个隐藏雷区，很多人开了机器就在那放着，过段时间发现被回收了。甲骨文明文写了：**连续 7 天内，如果 CPU、网络、内存的使用率 95 分位都低于 20%，这台机器会被判定闲置并回收**。ARM 机还额外看内存。
 

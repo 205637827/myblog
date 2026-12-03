@@ -15,7 +15,7 @@ categories: ["建站心得"]
 
 上周把 dsh-Go 的远程模式跑通了，通勤路上用手机接管了电脑里一个跑了半小时的重构任务。这篇把「手机版遥控电脑端 DeepSeek」的完整流程写下来，照着做二十分钟能通。
 
-![最终效果](https://ps.ssl.qhimg.com/t0218d62954b96ca673.jpg)
+![最终效果](/images/posts/ps.ssl.qhimg.com/4cab557bd941.jpg)
 
 ## 一、先分清楚：dsh-Go 是什么，不是什么
 
@@ -23,7 +23,7 @@ categories: ["建站心得"]
 
 它提供两种模式，本质区别在于**引擎跑在哪台设备上**：
 
-![两种模式](https://ps.ssl.qhimg.com/t021218c17da994d63d.jpg)
+![两种模式](/images/posts/ps.ssl.qhimg.com/69c154288b18.jpg)
 
 | 对比项 | 本机模式 Local | 远程模式 Remote |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ categories: ["建站心得"]
 
 ## 二、整体链路长什么样
 
-![整体链路](https://ps.ssl.qhimg.com/t0204479157530b7d78.jpg)
+![整体链路](/images/posts/ps.ssl.qhimg.com/0ff298c3139d.jpg)
 
 四层，各司其职：
 
@@ -106,7 +106,7 @@ ip addr          # 记下 IP，比如 192.168.1.50
 
 **手机端：** dsh-Go → 设置 → 远程主机 → 新建，按下表填：
 
-![SSH 配置](https://ps.ssl.qhimg.com/t0269bef27572b8ed50.jpg)
+![SSH 配置](/images/posts/ps.ssl.qhimg.com/b4cadc1d813e.jpg)
 
 | 字段 | 示例值 | 说明 |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ ip addr          # 记下 IP，比如 192.168.1.50
 
 不想折腾网络和 IP，用这个：
 
-![DSH Remote](https://ps.ssl.qhimg.com/t022b68d6d129afbf56.jpg)
+![DSH Remote](/images/posts/ps.ssl.qhimg.com/3c447f2c737d.jpg)
 
 1. 电脑端安装 DSH Remote 插件，用账号登录
 2. 手机端 dsh-Go 用**同一个账号**登录
@@ -145,7 +145,7 @@ ip addr          # 记下 IP，比如 192.168.1.50
 
 连上引擎之后，进 **设置 → 模型 → 添加渠道**，用 OpenAI 兼容模式挂载：
 
-![模型配置](https://ps.ssl.qhimg.com/t02755ad5d1f7468244.jpg)
+![模型配置](/images/posts/ps.ssl.qhimg.com/1fac7ab8d773.jpg)
 
 | 字段 | 填写值 |
 | --- | --- |
@@ -182,7 +182,7 @@ DeepSeek 价格参考（每百万 tokens）：输入缓存未命中 1~2 元，�
 
 ## 九、手机上能做什么
 
-![手机工作流](https://ps.ssl.qhimg.com/t0218d62954b96ca673.jpg)
+![手机工作流](/images/posts/ps.ssl.qhimg.com/4cab557bd941.jpg)
 
 - **随时插话**：回复中途发消息，排队消息立即送达，不用等它说完
 - **工具审批**：高权限操作（写文件、跑命令）在手机上确认再放行
