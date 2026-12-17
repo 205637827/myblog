@@ -1,0 +1,234 @@
+---
+title: "Cloudflare WARP 免费版还能怎么用：Zero Trust 接入教程和一些容易踩的坑"
+slug: "cloudflare-warp-zero-trust"
+description: "Cloudflare WARP 不只是一个免费的 1.1.1.1 客户端。把它接进 Zero Trust 后，可以统一管理设备、DNS 和流量策略。这篇把免费额度、注册、客户端接入和常见问题一次讲清楚。"
+created: 2026-12-17 12:58:00
+updated: 2026-12-17 12:58:00
+draft: false
+comment: true
+toc: true
+tags: ["Cloudflare", "WARP", "Zero Trust", "网络", "教程", "免费"]
+categories: ["一些教程"]
+---
+
+最近又看到不少文章在推 Cloudflare WARP，标题一个比一个吓人：什么“免费 VPN 复活”“千兆跑满”“4K 8K 秒开”。我照着其中一篇教程重新配了一遍，先把结论放在前面：
+
+**WARP 确实还能免费用，Zero Trust 免费版也够个人折腾，但它不是传统意义上的“万能 VPN”。** 它的核心价值是把设备接进 Cloudflare One，统一做 DNS 过滤、流量转发和安全策略，而不是保证你能解锁所有流媒体或 AI 服务。
+
+这篇不聊虚的，直接讲怎么从零接进来，以及哪些地方最容易卡住。
+
+## 先搞清楚：WARP 和 Zero Trust 是什么关系
+
+很多人把 WARP 当成一个独立 App，打开、连接，完事。这个理解只对了一半。
+
+WARP 是 Cloudflare 的设备客户端，现在官方名字叫 **Cloudflare One Client**。它有两种常见用法：
+
+1. **不加入组织，直接用 WARP**：使用 Cloudflare 公共 WARP 网络，适合普通用户快速加密网络连接。
+2. **加入你自己的 Zero Trust 组织**：客户端登录你的团队，接受你配置的 DNS、路由、访问策略和设备规则。
+
+第二种方式才是这次要讲的。你可以把它理解成：Cloudflare 给你提供了一个最多 50 个用户的免费团队空间，你把自己的电脑、手机接进去，然后统一管理。
+
+免费版的硬限制目前很明确：
+
+| 项目 | 免费版 |
+| --- | --- |
+| 价格 | $0，永久免费 |
+| 用户上限 | 50 个用户 |
+| 设备客户端 | 包含 |
+| Gateway / DNS 能力 | 包含基础能力 |
+| 高级安全功能 | 部分需要付费方案 |
+
+Cloudflare 官方定价页没有承诺“无限流量”或“固定跑满千兆”，所以看到这类宣传还是要留个心眼。实际速度取决于你本地宽带、Cloudflare 节点、目标网站和当前网络状况。
+
+## 第一步：注册 Cloudflare，开通 Zero Trust
+
+打开 [Cloudflare 官网](https://www.cloudflare.com/)，注册一个账号。邮箱注册或者第三方账号登录都行，建议使用自己长期能收邮件的邮箱，后面客户端登录会用到。
+
+登录后进入控制台，找到 **Zero Trust**。第一次使用会要求创建团队：
+
+- **Team name**：团队名称，后面客户端登录要填。全球唯一，被占用了就换一个。
+- **套餐**：选 Free，0 元。
+- **付款方式**：如果页面只是引导你添加支付方式，个人测试通常可以先跳过；以实际控制台提示为准。
+
+创建完成后，Cloudflare 会给你生成一个类似 `your-team.cloudflareaccess.com` 的团队域名。这个名字记下来，后面客户端注册会用到。
+
+## 第二步：配置设备接入方式
+
+进入 Zero Trust 后，路径通常是：
+
+**Team & Resources → Devices → Client downloads / Device enrollment**
+
+不同时间 Cloudflare 会调整菜单名称，但核心逻辑不变：先允许哪些用户注册设备，再下载客户端。
+
+### 1. 设置登录方式
+
+个人使用最简单的是 **One-time PIN**：客户端登录时输入团队名称，Cloudflare 给你的邮箱发一个验证码，填进去就能完成认证。
+
+如果以后要给朋友、同事一起用，可以再配置第三方身份提供方，比如 Google、GitHub 或者自己的 IdP。个人玩没必要一开始就搞复杂。
+
+### 2. 设置设备注册策略
+
+在设备注册策略里，允许你的邮箱或整个域名注册设备。个人使用直接填自己的邮箱即可。
+
+这里建议只放行必要账号。Zero Trust 免费版虽然支持 50 个用户，但不代表要把所有认识的人都拉进来。
+
+### 3. 下载客户端
+
+Cloudflare 提供 Windows、macOS、Linux、iOS、Android 等客户端。Windows 用户下载稳定版即可。
+
+安装前建议先关闭其他 VPN、代理软件。不是绝对不能共存，但排查问题时多个虚拟网卡和 TUN 设备很容易互相干扰。
+
+## 第三步：客户端登录 Zero Trust
+
+以 Windows 为例，安装完成后打开 Cloudflare One Client（有些版本仍显示 WARP）。
+
+进入：
+
+**设置 → 首选项 → 账户 → 使用 Cloudflare Zero Trust 登录**
+
+输入刚才创建的 **Team name**，然后去邮箱拿一次性验证码。登录成功后，客户端会提示设备已注册。
+
+接着点击连接。正常情况下状态会显示：
+
+- API 连接：已连接
+- DNS WARP：已连接
+- 设备隧道：已连接
+
+macOS 和 Linux 的路径基本类似，都是偏好设置或账户页面里选择 Zero Trust 登录，然后输入团队名称。
+
+## 第四步：模式怎么选
+
+Cloudflare One Client 有几种模式，个人使用最常见的是 **Gateway with WARP**，也就是把 DNS 和设备流量都交给 Cloudflare 处理。
+
+官方目前把默认模式称为 **Traffic and DNS mode**，它会同时启用：
+
+- DNS 过滤
+- 网络流量过滤
+- HTTP 过滤能力
+- 基于身份和设备的策略
+
+如果你只想过滤 DNS，不想让设备流量走 Cloudflare，可以选 **DNS only mode**。但这种模式下 HTTP、网络策略很多都用不了。
+
+原文这类教程经常会说“选流量 + DNS 双重代理模式”，翻译成当前官方界面，通常就是 Traffic and DNS mode。
+
+### 路由：Exclude 还是 Include
+
+配置 Gateway 路由时，你会看到两个概念：
+
+- **Exclude（排除）**：默认让流量走 Cloudflare，然后排除不想走的 IP 或网段。
+- **Include（包含）**：默认不走 Cloudflare，只把指定流量送进去。
+
+个人想完整体验 WARP，一般先用 Exclude，把本地局域网、打印机、NAS 等地址加进排除列表即可。比如：
+
+```text
+192.168.0.0/16
+10.0.0.0/8
+172.16.0.0/12
+```
+
+否则电脑访问家里的设备也可能被丢进 Cloudflare，轻则连不上，重则反复排错。
+
+## 连上以后，先做这几个检查
+
+不要只看客户端显示“已连接”就结束。建议按顺序确认：
+
+### 1. DNS 是否正常
+
+打开几个网站，确认不是只能开 IP。可以查一下当前 DNS 是否已经变成 Cloudflare 的解析地址。
+
+如果 DNS 正常但网站打不开，问题多半在路由或流量策略。
+
+### 2. 本地设备是否还能访问
+
+这是 Exclude 模式最容易踩的坑。登录路由器后台、连接打印机、访问 NAS，全部试一遍。
+
+本地设备打不开，回 Zero Trust 检查排除网段是否写对。
+
+### 3. 出口 IP 和速度
+
+连接后查询公网 IP，通常会看到 Cloudflare WARP 的出口地址。不同地区、不同时间可能分配到不同节点，延迟和速度都会有波动。
+
+Speedtest 结果只代表你当前网络到测试节点的表现，不等于所有网站都会这么快。
+
+### 4. 其他代理软件是否冲突
+
+如果客户端反复显示“已连接”但实际无法上网，优先检查：
+
+- 其他 VPN / 代理是否真正退出
+- 系统 TUN 虚拟网卡是否冲突
+- 公司网络或路由器是否限制了 UDP
+- IPv6 是否导致部分连接异常
+
+WARP 支持 MASQUE 和 WireGuard 等隧道协议，某些网络对 UDP 不友好，这会直接影响连接稳定性。
+
+## 关于“解锁流媒体和 AI 服务”
+
+这是原文里最需要泼冷水的地方。
+
+WARP 的出口 IP 属于 Cloudflare，不是某个固定国家的住宅 IP。它可能会改变你的出口位置，但**不保证**：
+
+- 解锁 Netflix、Disney+ 等流媒体地区库
+- 稳定访问所有 ChatGPT、Claude 等 AI 服务
+- 获得固定国家/地区 IP
+- 永远不被目标网站风控
+
+如果你的目的只是加密公共 Wi-Fi 下的流量、过滤恶意域名、统一管理设备，WARP + Zero Trust 很合适。
+
+如果你的核心诉求是“换个国家 IP 看特定内容”，传统 VPN 或合规的代理服务更对口。别因为一篇文章写着“4K 秒开”就把它当成万能方案。
+
+## 免费版够不够个人用
+
+够，而且余量很大。
+
+一个人正常使用场景下，50 个用户上限基本碰不到。你可以在自己的笔记本、台式机、手机之间共享同一个账号，设备数量通常不是主要限制。
+
+真正需要注意的是：
+
+- 不要随意把注册链接发给陌生人
+- 团队名称和登录邮箱不要泄露
+- 设备丢失后及时在 Zero Trust 后台移除
+- 不需要的 DNS 过滤规则别乱加，排错很痛苦
+
+## 常见问题
+
+**Q：提示团队名称无效？**
+
+检查是否把完整域名填进去了。通常只需要 Team name，不是 `your-team.cloudflareaccess.com` 整个地址。
+
+**Q：邮箱收不到验证码？**
+
+先查垃圾邮件，再确认 Zero Trust 里配置的登录方式是否启用了 One-time PIN。企业邮箱有时会拦截 Cloudflare 邮件。
+
+**Q：连接成功但国内网站变慢？**
+
+WARP 会把流量绕到 Cloudflare 网络，部分国内站点不一定占优势。可以用 Exclude 模式只代理需要的流量，或者直接关闭客户端。
+
+**Q：手机和电脑能同时用吗？**
+
+可以。个人账号通常可以注册多台设备，在后台能看到设备列表。
+
+**Q：免费版会突然收费吗？**
+
+目前 Free 方案明确是 $0。Cloudflare 未来可能调整产品结构，但不会因为你现在用了就自动扣费；如果升级付费方案，控制台会明确提示。
+
+## 我的建议
+
+如果你只是想找个免费、安全的网络工具，直接使用 WARP 公共版就够了，没必要折腾 Zero Trust。
+
+如果你有以下需求，再考虑 Zero Trust：
+
+- 想统一管理自己的多台设备
+- 想按域名或 IP 配置过滤规则
+- 想给家人、小团队做一个免费接入空间
+- 想学习 Cloudflare One 的设备接入和 Gateway 配置
+
+把它当成一个轻量的设备安全管理平台，而不是“免费万能 VPN”，体验会务实很多。
+
+---
+
+**参考资料**
+
+- Cloudflare Zero Trust 定价：https://www.cloudflare.com/plans/zero-trust-services/
+- Cloudflare One Client 模式说明：https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/modes/
+- 手动部署客户端：https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/manual-deployment/
+- WARP 客户端下载：https://one.dash.cloudflare.com/
