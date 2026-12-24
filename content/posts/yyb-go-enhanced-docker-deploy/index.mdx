@@ -1,0 +1,172 @@
+---
+title: "把 YYB-Go-Enhanced 跑起来：Docker Compose 部署、青龙联动和几个容易踩的坑"
+slug: "yyb-go-enhanced-docker-deploy"
+description: "YYB-Go-Enhanced 是面向自托管环境的协议服务与账号管理平台。这篇把 Docker Compose 首次安装、目录权限、青龙网络互通、必改安全配置和常见排障一次写清楚，也把风险与合规边界摆在前面。"
+created: 2026-12-24 20:39:58
+updated: 2026-12-24 20:39:58
+draft: false
+comment: true
+toc: true
+tags: ["YYB-Go-Enhanced", "Docker", "青龙", "自托管", "教程"]
+categories: ["一些教程"]
+---
+
+最近把自己的 `YYB-Go-Enhanced` fork 同步到了上游 0.3.22，顺手把全新的机器重新部署了一遍。文档写得算细，但真动手时还是有几个地方容易卡住：容器非 root 用户的目录权限、青龙的「容器名」和「网络名」不是一回事、以及 `.env` 改完不生效。
+
+先把结论放前面：
+
+**用官方多架构镜像 + Docker Compose 是门槛最低的方式，首次部署大约十分钟；真正需要花心思的不是装起来，而是把网络互通、权限和安全配置做对，并且保持默认的风控保护开启。**
+
+另外必须写在最前面：这个项目涉及微信、应用宝等第三方客户端的协议交互与 `wx.login` 授权管理，**只适合在本人合法拥有或已获明确授权的账号、受控自托管的学习研究场景下使用**。协议调用可能违反目标平台服务条款，存在触发风控、授权吊销或账号受限的风险，请不要用于批量养号、绕过安全限制或任何违法违规用途。下面所有步骤都按这个前提来写。
+
+## 一、先搞清楚它是什么，以及它不是什么
+
+YYB-Go-Enhanced 基于上游 `SuperNaiBA/YYB_GO` 持续增强，定位是**自托管的协议服务与微信账号管理平台**：通过 Web 控制台扫码授权，保存凭据并在后台按需续期，再提供 `/wx/*`、`/wxapp/*` 兼容接口给自动化面板调用，同时支持青龙、呆呆、Arcadia 的账号同步与任务管理。
+
+它比较实用的几处改进：
+
+- **多渠道编队**：应用宝（YYB）、电脑管家（PCMgr）、手游助手（GameAssist）、QQ 浏览器及雷电模拟器（实验性）多套渠道，同微信可合并编队，按健康度故障转移与指数降权（`15m → 6h`）；
+- **多层本地保护**：取码熔断（含 `-12030 / -13000` 自动冷却）、登录预算、同账号请求限速、单账号单小程序短时防刷频控（`429`）、网站 AppID 拦截；
+- **可观测与安全隔离**：固定设备标识、结构化运行日志、掉线通知，以及独立的网页用户权限与 `YYB_PROTOCOL_TOKEN` 全入口校验。
+
+同时要破除一个流传很广的误解：**不存在任何「长期不掉线」的老版本或新版本**。授权是否被上游吊销取决于平台风控策略与实际调用负载，回退旧版并不能让已受限的账号恢复，反而会丢掉熔断、限速这些止血手段。这一点官方文档里有专门的源码级对照记录，建议部署前先读一遍。
+
+## 二、部署前的准备
+
+需要 Docker 和 Docker Compose v2。服务默认监听 `8000` 端口，数据库默认用内置 SQLite，不需要额外装 MySQL。
+
+有个细节先记下来：Compose 里声明了一个外部网络 `qinglong_default`（`external: true`），名字由 `YYB_DOCKER_NETWORK` 决定。如果青龙已经跑在别的自定义网络上，就把 `.env` 里的 `YYB_DOCKER_NETWORK` 改成那个网络名，不必强行统一成 `qinglong_default`。
+
+## 三、Docker Compose 首次安装
+
+照官方 README 的顺序走，关键是**先建网络、再初始化数据目录权限、最后启动**：
+
+```bash
+git clone https://github.com/525815266/YYB-Go-Enhanced.git
+cd YYB-Go-Enhanced
+
+# 没有青龙网络时先创建
+docker network inspect qinglong_default >/dev/null 2>&1 || \
+  docker network create qinglong_default
+
+cp .env.example .env
+docker compose pull yyb-go
+
+# 初始化映射目录，避免容器内的非 root 用户写不了数据库
+mkdir -p data/db data/avatars data/qr
+docker run --rm --user 0 --entrypoint sh \
+  -v "$PWD/data:/data" ghcr.io/525815266/yyb-go-enhanced:latest \
+  -c 'chown -R yyb:yyb /data/db /data/avatars /data/qr && chmod -R u+rwX /data/db /data/avatars /data/qr'
+
+docker compose up -d --no-build
+```
+
+启动后访问 `http://服务器地址:8000`（端口以 `YYB_PORT` 为准）。未预设管理员时，**第一个注册的用户自动成为管理员**；容器自带 `/health` 健康检查，可以用 `docker compose ps` 确认状态。
+
+> 坑 1：如果跳过 `chown` 直接启动，SQLite 很容易报 `permission denied` 或 `unable to open database file`。镜像内以 `yyb` 用户运行，宿主机挂载目录必须让它可写。
+
+> 坑 2：Compose 默认用 `build` 加 `image`，只拉镜像不本地编译时记得带 `--no-build`，否则会本机编译一遍，在低功耗 NAS 上既慢又容易失败。
+
+## 四、上线前建议改这几项配置
+
+配置生效优先级是：**命令行参数 > 已有进程环境变量 > `.env` > 内置默认值**。环境变量只在启动时读取，改完 `.env` 必须重建容器（`docker compose up -d --force-recreate`），不是简单 `restart`。
+
+| 变量 | 建议 | 说明 |
+| --- | --- | --- |
+| `YYB_ADMIN_USER` / `YYB_ADMIN_PASSWORD` | 首次初始化时预设 | 留空则首位注册用户为管理员；空用户库初始化后才会生效 |
+| `YYB_PROTOCOL_TOKEN` | 公网或跨机必填 | `/wx/*` 与 `/wxapp/*` 全入口校验，用高强度随机串 |
+| `YYB_COOKIE_SECURE` | HTTPS 反代后设 `true` | 用 HTTP 访问却开了 `true`，会出现「登录后立刻跳回登录页」 |
+| `YYB_BIND_ADDRESS` | 内网可保持默认 | 原生二进制默认只监听回环，需要局域网访问才显式指定 |
+| `YYB_ACCOUNT_LINK_KEY` | 正式环境固定 | 短链接历史 URL 加密密钥，别随意更换 |
+| `YYB_AUTH_DRIVER` | 默认 `sqlite` | 需要 MySQL 时填 `mysql` 并配置 `YYB_AUTH_MYSQL_DSN` |
+
+安全边界上，官方建议跑在可信局域网、VPN 或受控反向代理之后；公网部署要同时开 HTTPS、`YYB_COOKIE_SECURE=true` 和 `YYB_PROTOCOL_TOKEN`，并且**不要把 `.env`、`data/`、数据库、代理密钥、OpenID 或微信凭据提交到 Git 或贴到 Issue 里**。
+
+## 五、和青龙联动：最容易搞反的两个地址
+
+接入青龙时，最小配置长这样：
+
+```dotenv
+PANEL_TYPE=qinglong
+QL_URL=http://qinglong:5700
+QL_CLIENT_ID=你的 Client ID
+QL_CLIENT_SECRET=你的 Client Secret
+YYB_QINGLONG_SERVER=yyb-go:8000
+YYB_QINGLONG_REPO=525815266_YYB-Go-Enhanced_main/scripts
+```
+
+这里有两个高频坑：
+
+1. **`QL_URL` 和 `YYB_QINGLONG_SERVER` 方向相反**：前者是 YYB Go 访问青龙的地址，后者是青龙里的脚本回连 YYB Go 的地址，别填成同一个。
+2. **容器名 ≠ 网络名**：青龙容器叫 `qinglong`，不代表它在 `qinglong_default` 网络里。如果青龙还在默认 `bridge`，执行 `docker network connect qinglong_default qinglong`（末位换成实际容器名）；青龙重建容器时也要在自己的 Compose 里保留该网络，否则连接会断。
+
+`YYB_QINGLONG_REPO` 是否带 `_main` 后缀，以青龙容器内实际拉库目录名为准，可以先 `docker exec -it qinglong ls /ql/data/scripts` 看一眼。同步 `YYB_SERVER` 时程序会自动剥离编队合并后的冗余子成员、做保序原地去重，避免依赖行号的脚本错位。
+
+脚本拉取可以用仓库自带的 `yyb-scriptctl.sh`：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/525815266/YYB-Go-Enhanced/main/tools/yyb-scriptctl.sh \
+  -o /ql/data/scripts/yyb-scriptctl.sh
+chmod +x /ql/data/scripts/yyb-scriptctl.sh
+
+# 三个动作职责分离：只同步目录 / 只拉单个脚本 / 拉脚本并创建定时任务
+bash /ql/data/scripts/yyb-scriptctl.sh sync
+bash /ql/data/scripts/yyb-scriptctl.sh pull 麦富迪_code版.py
+bash /ql/data/scripts/yyb-scriptctl.sh install 麦富迪_code版.py \
+  --cron "13 1 * * *" --name "麦富迪"
+```
+
+**定时任务务必错峰**，不要把一堆脚本全堆在 `00:00` 或整点同时跑。整点并发是触发上游风控的典型诱因之一。
+
+## 六、接口调用与默认保护
+
+`YYB_SERVER` 每行一个账号引用（数字 ID 或 OpenID），例如 `http://yyb-go:8000@1`。调用小程序取码接口：
+
+```bash
+curl -X POST http://yyb-go:8000/wxapp/getCode \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer 你的协议令牌' \
+  -d '{"ref":"1","app_id":"wx0000000000000000"}'
+```
+
+配置 `YYB_PROTOCOL_TOKEN` 后所有协议接口都要带 Bearer 令牌；登录控制台后可以访问 `/docs` 查看 Swagger 或 `/openapi.json` 导出接口定义。
+
+有一个**绝对不能混用**的地方：公众号 / H5 网页授权严禁把网站或公众号 AppID 传给 `/wxapp/getCode`，应改用 `POST /wx/h5code` 或自动换码 `POST /wx/oauth`。官方的对照实验里，错调接口曾直接导致账号授权失效。当前版本默认也会拦截已知网站 AppID，但对动态 AppID 仍要靠自己别传错。
+
+默认保护不要为了「跑得快」去关：
+
+- `YYB_CIRCUIT_BREAKER=on`：取码熔断，`-12030 / -13000` 自动会话冷却；
+- `YYB_LOGIN_BUDGET=3` / `YYB_LOGIN_WINDOW=10m`：单账号重新登录预算；
+- `YYB_CODE_MIN_GAP=3s` / `YYB_CODE_MAX_WAIT=20s`：同账号请求最小间隔与排队上限；
+- 单账号单小程序短时防刷频控：默认 10 分钟最多 10 次，超限返回本地 `429`，脚本应按 `Retry-After` 退避而不是加大重试。
+
+部分参数（如 `code_min_gap_ms`、`code_burst_limit`、`recovery_cooldown_ms`）支持管理员在控制台通过 `/api/runtime-settings` 热调并持久化到 `tuning.json`，不用重启容器。
+
+## 七、日常更新与几条排障经验
+
+日常升级保留 `.env` 和 `data/` 即可：
+
+```bash
+docker compose pull yyb-go && docker compose up -d --no-build
+```
+
+升级前记得备份 `data/db`（外部 MySQL 则备份对应数据库）；**镜像回滚不等于数据库回滚**。另外如果整套挂载过旧版 `resource` 目录，可能覆盖镜像内的新静态文件，导致「更新后页面还是旧版」，需要核对挂载方式。
+
+几个常见现象对照：
+
+| 现象 | 处理方向 |
+| --- | --- |
+| SQLite `permission denied` | 重新执行本文第三节的 `chown -R yyb:yyb` 初始化 |
+| 接口返回 `429` / `code_burst_limited` | 本地熔断或防刷频控生效，先排查死循环脚本与整点扎堆任务 |
+| 出现 `-12030 / -13000` 或真机小程序登录受限 | 立即停跑相关脚本并静置 30–48 小时，切勿反复删号重扫 |
+| 登录后立刻跳回登录页 | HTTP 环境下误开 `YYB_COOKIE_SECURE=true`，关掉或上 HTTPS |
+| 青龙互相连不上 | 核对 `docker network inspect` 双方是否在同一自定义网络 |
+| 改了 `.env` 没生效 | 环境变量仅启动时读取，需重建容器 |
+
+提 Issue 时附上版本号、部署方式（Docker / 原生 / Magisk）和**脱敏后的日志**，不要粘贴令牌、Cookie、代理密码或真实 OpenID。
+
+## 小结
+
+这套服务的核心价值不在于「神奇地不掉线」，而在于把多渠道容错、请求保护和可观测性集中到一个自托管服务里。部署本身不复杂，真正决定体验的是三件事：**目录权限先初始化、青龙网络先打通、默认保护别乱关**。
+
+再重复一次那条底线：只用自己的、或已获明确授权的账号，在受控环境里低频、错峰地用；一旦触发上游风控就停跑静置，别跟它硬碰。项目文档里关于授权稳定性的多次对照实验读起来很有价值，比任何「保活玄学」都靠谱。
