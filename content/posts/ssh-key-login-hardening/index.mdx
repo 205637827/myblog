@@ -1,0 +1,136 @@
+---
+title: "一夜被试了三千多个密码之后，我把服务器改成了公钥登录"
+slug: "ssh-key-login-hardening"
+description: "给云服务器配置 SSH 公钥登录的完整记录：生成密钥、安装公钥、排查 PubkeyAuthentication 被关闭的坑，最后禁用密码登录。"
+created: 2026-12-25 21:10:00
+updated: 2026-12-25 21:10:00
+draft: true
+comment: true
+toc: true
+tags: ["SSH", "Linux", "服务器安全"]
+categories: ["一些教程"]
+---
+
+![SSH 公钥登录](./cover.svg)
+
+事情的起因有点好笑。我在一台云服务器上放了个 SSH 蜜罐，就是一个假的 sshd，专门记录谁来敲门。结果上线第一晚，就有一个机器人从晚上九点扫到半夜十二点，用 root 账号试了三千多个不同的密码，字典里几乎不重样。每次它"登录成功"（蜜罐对任何密码都放行），就执行一条打印 ok 的命令探活，然后换个密码再来。
+
+蜜罐是假的，打进来也没事。但这件事提醒了我：真 SSH 的 22 端口还开着密码登录，root 密码还是当初服务商给的那串。只要机器有公网 IP，这种扫描就是全天候的，区别只是你看不看得见。
+
+所以这篇记录一下我把服务器改成公钥登录、最后关掉密码登录的全过程，中间还踩了一个坑：公钥明明装对了，就是登不上去。
+
+## 整体思路
+
+公钥登录的原理一句话：本地留私钥，服务器上放公钥，登录时服务器用公钥验证你手里的私钥，全程不传密码。机器人再怎么扫，没有私钥也进不来。
+
+![公钥登录流程](./flow.svg)
+
+整个流程分四步：本地生成密钥对 → 把公钥装到服务器 → 验证能登 → 关掉密码登录。顺序很重要，最后一步一定不能提前，否则把自己锁在门外就只能去控制台救援了。
+
+## 第一步：本地生成密钥对
+
+在自己电脑上执行：
+
+```bash
+ssh-keygen -t ed25519 -C "my-server-key"
+```
+
+一路回车就行，会生成两个文件：
+
+- `~/.ssh/id_ed25519`：私钥，绝对不要外传
+- `~/.ssh/id_ed25519.pub`：公钥，要装到服务器上的就是它
+
+选 ed25519 是因为它短、快、安全性也够，现在基本是默认推荐了。生成时可以给私钥再设一个口令，多一层保护，看个人习惯。
+
+## 第二步：把公钥装到服务器
+
+如果服务器还能用密码登录，最省事的是 `ssh-copy-id`：
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub root@your-server
+```
+
+输入一次密码，它会自动把公钥追加到服务器的 `~/.ssh/authorized_keys` 并处理好权限。
+
+如果没有 ssh-copy-id（比如 Windows 或者某些精简环境），手动也一样，在服务器上执行：
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+echo 'ssh-ed25519 AAAA...你的公钥内容... my-server-key' >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+```
+
+这里权限是硬性要求：`.ssh` 目录必须是 700，`authorized_keys` 必须是 600，权限太宽 sshd 会直接拒绝，日志里只会留一句很含糊的失败原因，新手很容易在这里卡半天。
+
+## 第三步：验证，然后踩坑
+
+装完之后试着登录：
+
+```bash
+ssh -i ~/.ssh/id_ed25519 root@your-server
+```
+
+我当时就是在这里卡住的：公钥装了、权限也对、指纹核对过没问题，但服务器死活只让输密码，报错是：
+
+```
+Permission denied (password).
+```
+
+注意括号里只有 `password`，没有 `publickey`。这说明问题不在公钥本身，而是服务器根本没提供公钥登录这个选项。用 `-v` 看详细日志也能确认，认证阶段服务器只通告了 password 一种方式。
+
+排查 sshd 的实际生效配置：
+
+```bash
+sshd -T | grep -Ei 'pubkeyauthentication|passwordauthentication|permitrootlogin'
+```
+
+果然，`pubkeyauthentication` 是 `no`。有些服务商的镜像为了"方便"或者出于某种考虑，默认把公钥登录关了，只留密码。改回来：
+
+```bash
+sed -i 's/^#\?PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config
+grep -q '^PubkeyAuthentication yes' /etc/ssh/sshd_config || echo 'PubkeyAuthentication yes' >> /etc/ssh/sshd_config
+sshd -t && systemctl restart ssh
+```
+
+`sshd -t` 是先检查配置语法，没问题再重启，避免改错一行把 sshd 弄挂。有些系统服务名叫 `sshd` 而不是 `ssh`，重启失败就换一个试。
+
+重启后再连，这次直接就进去了，不用输密码。
+
+## 第四步：关掉密码登录
+
+确认公钥能稳定登录之后，再关密码。**先开一个新终端验证公钥登录成功，老终端不要关**，留作后路。
+
+```bash
+sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+grep -q '^PasswordAuthentication no' /etc/ssh/sshd_config || echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config
+sshd -t && systemctl restart ssh
+```
+
+如果用的是 root 登录，还可以把 `PermitRootLogin` 改成 `prohibit-password`，意思是 root 只能用公钥登：
+
+```bash
+sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
+sshd -t && systemctl restart ssh
+```
+
+改完再开一个新终端连一次，能进就说明大功告成。这时候再有机器人来扫，密码字典试到天亮也没用，因为服务器压根不接受密码了。
+
+## 排查清单
+
+如果公钥装了却登不上去，按这个顺序查，基本能覆盖九成情况：
+
+1. **看报错括号**：`Permission denied (password)` 说明服务器没开放公钥登录，先查 `PubkeyAuthentication`；`Permission denied (publickey,password)` 说明开放了但公钥没被接受，往下查。
+2. **查权限**：`.ssh` 是 700、`authorized_keys` 是 600，属主是登录用户本人。
+3. **查公钥内容**：是不是完整一行、有没有被换行截断、粘贴时有没有多出空格。
+4. **查生效配置**：`sshd -T` 看的是最终生效值，比直接看配置文件靠谱，因为 `sshd_config.d/` 里的文件也可能覆盖。
+5. **看服务器日志**：`journalctl -u ssh -n 50`，失败原因一般都写在里面。
+6. **本地加 `-v`**：`ssh -v` 能看到客户端到底送了哪把钥匙、服务器回了什么。
+
+## 几个收尾提醒
+
+- **私钥备份**：私钥丢了又关了密码登录，就只能走服务商控制台的 VNC/救援模式。私钥建议备份到密码管理器里。
+- **一台机器一把钥匙**：不同服务器用不同密钥对，某台出事只吊销那一把，不用全换。
+- **改端口治标不治本**：把 22 改成别的端口能减少扫描日志，但挡不住定向攻击。公钥登录才是根本，改端口顶多算顺手。
+- **fail2ban 锦上添花**：密码登录关掉之后它的作用小了很多，但对其他服务还是有用，可以装。
+
+最后说句实在的：蜜罐那晚的三千多次尝试，试的都是弱口令字典，什么 123456、常见英文单词加数字。只要你的密码是随机生成的长串，其实也很难被这样扫开。但公钥登录把这件事从"密码够不够强"变成了"没有私钥就免谈"，心里踏实很多。配置一次也就十分钟，值得。
