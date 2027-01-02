@@ -1,0 +1,111 @@
+---
+title: "Adaption Labs 免费 1000 credits 怎么领、怎么用：不用绑卡，约 21 亿 token"
+slug: "adaption-labs-free-credits"
+description: "Adaption Labs 注册就送 1000 credits，不用绑卡，OpenAI 兼容接口。元旦亲自注册实测：余额、建 Key、模型价格、curl 和 Python 调用示例、邀请 250 的坑，一次说清。"
+created: 2027-01-02 18:21:00
+updated: 2027-01-02 18:21:00
+draft: false
+comment: true
+toc: true
+tags: ["大模型", "API", "免费额度", "AI 工具"]
+categories: ["一些教程"]
+---
+
+前两天写那篇 16 个免费大模型 API 平台的时候，我的结论是国内完全够用。结果元旦那天又冒出来一家国外的，量大得有点不讲道理：注册送 1000 credits，不用绑卡。我亲自注册走了一遍，这篇就把领取和使用写清楚，省得你自己摸索。
+
+先说结论：**值得领。** 1000 credits 按它家的模型价格折算，正常聊天大概能用 21 亿 token 上下（估算口径下面会算给你看）。国内那些平台送的是几百万到几千万 token，这家直接上了一个数量级。当然丑话也说前面：它还在 beta，价格和政策随时可能变，领了当弹药用，别拿它当长期地基。
+
+## Adaption Labs 是什么
+
+官网 [adaptionlabs.ai](https://adaptionlabs.ai)。它不是又一家套壳聚合站，主业是给模型做适配和微调的，API 这块提供的是开源模型：DeepSeek、GLM 这类。先把期待摆正：**没有 GPT、没有 Claude 本体**，想要旗舰闭源模型的可以关页面了；想要便宜量大的开源模型继续看。
+
+接口是 OpenAI 兼容格式，这点最省事。你手头有任何接 OpenAI 的代码，换三个值就能切过来，下面有示例。
+
+## 1000 credits 到底值多少
+
+官方口径 1 credit = 1 美元，也就是送了 1000 美元额度，credits 不过期（这两条是官方说法，以官网和控制台为准）。值不值钱得看模型单价，它家几个常用模型的价格是这样（单位：credits / 百万 token）：
+
+| 模型 | 输入 | 输出 |
+|---|---|---|
+| GLM-5.3 Flash | 0.15 | 0.50 |
+| DeepSeek V4.1 Flash | 0.30 | 1.20 |
+| GLM-5.2 | 1.40 | 4.40 |
+
+拿 DeepSeek V4.1 Flash 算笔账。正常聊天输入输出大概 3:1 混合，百万 token 的混合成本约 0.525 credits，1000 credits 就是约 19 亿 token；输入占比再高一点就到 21 亿上下。所以标题里那个数字是这么来的，**是估算**，你要是全程让它写长文（输出占比高），消耗会快不少；用 GLM-5.3 Flash 则还能再翻一倍。
+
+什么概念呢：一天聊 100 万 token（已经很多了），能聊五年。个人小项目基本等于 token 自由。
+
+## 领取步骤，我实测的顺序
+
+1. 打开 [adaptionlabs.ai](https://adaptionlabs.ai)，点注册，用 Google 登录就行，不用填一堆表。
+2. 注册完进 Settings，把姓名、语言、地区填好保存。我填的是 English / United States。
+3. 进 Settings → Payment details 看一眼：显示 Free plan、余额 1000 Credits、无支付方式。这一步是确认额度真到账、且没让你绑卡。我实测就是这样，一分钱没充。
+4. 在 Settings 里创建 API Key，起个名字。**Key 明文只显示一次**，弹窗关了就再也看不到了，只能删了重建。所以创建之前先想好存哪：密码管理器，或者直接粘进你的环境变量配置里。千万别截图发群聊、别发进任何聊天窗口、别提交进 Git 仓库，泄漏了就等于把 1000 美元额度送人。
+
+整个流程几分钟，没有实名、没有绑卡、没有充值门槛，这点比国内平台还干脆。
+
+## 邀请 250 的坑，先说清
+
+它家有个邀请奖励：通过邀请链接注册，额外多 250 credits。**但必须是注册之前走邀请链接**，像我这样直接注册完的，事后补不了，客服也没用。
+
+所以你要是还没注册，先找个邀请链接再注册，白多 25% 额度。已经注册了的就别折腾了，1000 也够用很久。网上搜到的第三方邀请链接自己甄别，别点来路不明的。
+
+## 怎么调用
+
+三要素先记下来：
+
+- `base_url`：`https://api.prod.adaptionlabs.ai/api/v1`
+- `api_key`：你刚创建的 Key，Bearer 鉴权
+- `model`：模型名去控制台模型列表复制，别凭记忆手拼
+
+curl 先验通路，一条命令的事：
+
+```bash
+curl https://api.prod.adaptionlabs.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer 你的API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "模型名以控制台为准",
+    "messages": [{"role": "user", "content": "用一句话介绍你自己"}]
+  }'
+```
+
+Python 用 OpenAI 官方 SDK，换三行：
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.prod.adaptionlabs.ai/api/v1",
+    api_key=os.environ["ADAPTION_API_KEY"],  # Key 放环境变量，别写死
+)
+
+resp = client.chat.completions.create(
+    model="模型名以控制台为准",  # 去控制台复制，如 DeepSeek / GLM 系列
+    messages=[
+        {"role": "system", "content": "你是一个简洁的助手。"},
+        {"role": "user", "content": "用一句话介绍你自己。"},
+    ],
+)
+print(resp.choices[0].message.content)
+```
+
+任何支持 OpenAI 兼容接口的客户端（聊天前端、Agent 框架、你自己的小项目）都是填这三要素，道理一样。
+
+模型怎么选，我的建议：日常聊天和轻活儿用 GLM-5.3 Flash，便宜得离谱；要质量好一点用 DeepSeek V4.1 Flash；GLM-5.2 贵了快十倍，留给真正需要推理质量的活儿，别默认全程开着烧额度。
+
+## 限速和避坑
+
+- **限速**：免费档 25 次/分钟、25 万 token/分钟。个人用绰绰有余，但写批量脚本的时候记得加间隔和重试，别一上来就并发拉满吃 429。
+- **beta 阶段**：接口、模型名单、价格都可能变。今天的价格表下个月未必作数，调用前以控制台为准，代码里别把模型名写死到改不了。
+- **免费版的导出和商用限制**：它家主业是模型适配，免费档在数据导出、商用方面有限制，具体条款以官网为准。个人项目随便用，真要拿去做商业产品，先把条款读完。
+- **Key 只显示一次**，再强调一遍。存好再关弹窗；泄漏了立刻去 Settings 删掉重建。
+- **额度不过期是官方当前说法**，但免费政策这东西我见过太多朝令夕改。我的态度一直是：领了尽快用在实处，别囤着当传家宝。
+- **网络**：国外服务，国内直连稳定性自己测一下。调不通先查网络，别急着怀疑 Key。
+
+## 最后说句实在的
+
+我领免费额度的标准一直是：不用绑卡、量要大、别让我填一堆表。Adaption 这家三条都占了，1000 credits 是我近期见过最大方的一笔。加上之前那 16 家国内平台，个人开发者现在是真的不缺 token，缺的是把它们用起来的项目。
+
+数据核实于 2027 年 1 月 1 日至 2 日，注册和余额为本人实测，价格与政策以 [adaptionlabs.ai](https://adaptionlabs.ai) 官网和控制台显示为准。
