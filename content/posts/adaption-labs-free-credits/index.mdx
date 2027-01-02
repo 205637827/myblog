@@ -3,7 +3,7 @@ title: "Adaption Labs 免费 1000 credits 怎么领、怎么用：不用绑卡�
 slug: "adaption-labs-free-credits"
 description: "Adaption Labs 注册就送 1000 credits，不用绑卡，OpenAI 兼容接口。元旦亲自注册实测：余额、建 Key、模型价格、curl 和 Python 调用示例、邀请 250 的坑，一次说清。"
 created: 2027-01-02 18:21:00
-updated: 2027-01-02 18:21:00
+updated: 2027-01-02 18:28:00
 draft: false
 comment: true
 toc: true
@@ -13,7 +13,7 @@ categories: ["一些教程"]
 
 前两天写那篇 16 个免费大模型 API 平台的时候，我的结论是国内完全够用。结果元旦那天又冒出来一家国外的，量大得有点不讲道理：注册送 1000 credits，不用绑卡。我亲自注册走了一遍，这篇就把领取和使用写清楚，省得你自己摸索。
 
-先说结论：**值得领。** 1000 credits 按它家的模型价格折算，正常聊天大概能用 21 亿 token 上下（估算口径下面会算给你看）。国内那些平台送的是几百万到几千万 token，这家直接上了一个数量级。当然丑话也说前面：它还在 beta，价格和政策随时可能变，领了当弹药用，别拿它当长期地基。
+先说结论：**值得领。** 直接注册送 1000 credits，[走我的邀请链接注册](https://adaptionlabs.ai/app/auth/referral?ref=0d66f492d0628d208f1d30d8)还能多 250，一共 1250。1000 credits 按它家的模型价格折算，正常聊天大概能用 21 亿 token 上下（估算口径下面会算给你看）。国内那些平台送的是几百万到几千万 token，这家直接上了一个数量级。当然丑话也说前面：它还在 beta，价格和政策随时可能变，领了当弹药用，别拿它当长期地基。
 
 ## Adaption Labs 是什么
 
@@ -37,7 +37,7 @@ categories: ["一些教程"]
 
 ## 领取步骤，我实测的顺序
 
-1. 打开 [adaptionlabs.ai](https://adaptionlabs.ai)，点注册，用 Google 登录就行，不用填一堆表。
+1. 打开[我的邀请注册链接](https://adaptionlabs.ai/app/auth/referral?ref=0d66f492d0628d208f1d30d8)注册（多 250 credits，共 1250；直接去官网注册是 1000），用 Google 登录就行，不用填一堆表。
 2. 注册完进 Settings，把姓名、语言、地区填好保存。我填的是 English / United States。
 3. 进 Settings → Payment details 看一眼：显示 Free plan、余额 1000 Credits、无支付方式。这一步是确认额度真到账、且没让你绑卡。我实测就是这样，一分钱没充。
 4. 在 Settings 里创建 API Key，起个名字。**Key 明文只显示一次**，弹窗关了就再也看不到了，只能删了重建。所以创建之前先想好存哪：密码管理器，或者直接粘进你的环境变量配置里。千万别截图发群聊、别发进任何聊天窗口、别提交进 Git 仓库，泄漏了就等于把 1000 美元额度送人。
@@ -48,7 +48,7 @@ categories: ["一些教程"]
 
 它家有个邀请奖励：通过邀请链接注册，额外多 250 credits。**但必须是注册之前走邀请链接**，像我这样直接注册完的，事后补不了，客服也没用。
 
-所以你要是还没注册，先找个邀请链接再注册，白多 25% 额度。已经注册了的就别折腾了，1000 也够用很久。网上搜到的第三方邀请链接自己甄别，别点来路不明的。
+所以你要是还没注册，就[走我的邀请链接](https://adaptionlabs.ai/app/auth/referral?ref=0d66f492d0628d208f1d30d8)再注册，白多 25% 额度。已经注册了的就别折腾了，1000 也够用很久。
 
 ## 怎么调用
 
